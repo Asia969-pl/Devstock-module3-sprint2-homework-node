@@ -272,7 +272,11 @@ function route() {
   const viewId = hash.substring(1) + '-view';
 
   if (hash === '#logout') {
-    // "Wylogowanie" – resetujemy currentUser; w prawdziwej aplikacji warto by było mieć endpoint logout
+    try {
+       fetch('http://localhost:3000/logout', { method: 'POST' });
+    } catch (err) {
+      console.error('Błąd przy wylogowywaniu:', err);
+    }
     currentUser = null;
     renderNav();
     showMessage('Wylogowano');
@@ -293,14 +297,32 @@ function route() {
  * Ustawia nasłuchiwanie Server-Sent Events, które wyświetlają powiadomienia o zdarzeniach (np. zakupie samochodu).
  */
 function setupSSE() {
-  const evtSource = new EventSource('/sse');
+  console.log(" Inicjalizacja SSE...");
+  const evtSource = new EventSource('http://localhost:3000/sse');
+
+  evtSource.onopen = () => console.log("✅ Połączono z SSE");
+  evtSource.onerror = (err) => console.error(" Błąd SSE:", err);
   evtSource.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    showNotification(`SSE: ${msg.event} - Car ID: ${msg.carId}, Buyer ID: ${msg.buyerId}`);
+    console.log("📨 Otrzymano event SSE:", event.data);
+
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.event === "car_bought") {
+        showNotification(
+          ` Samochód #${msg.carId} kupiony przez użytkownika #${msg.buyerId}`
+        );
+      } else {
+        showNotification(`Nowe zdarzenie: ${msg.event}`);
+      }
+    } catch (e) {
+      console.error(" Nie udało się sparsować event.data:", event.data);
+    }
   };
 }
 
+
 window.addEventListener('load', async () => {
+  console.log(" Aplikacja startuje...");
   await checkAuth();
   setupEventListeners();
   setupSSE();

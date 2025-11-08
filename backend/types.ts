@@ -1,7 +1,7 @@
 export interface User {
     id: string;
     username: string;
-    password: string; // Dla uproszczenia przechowujemy hasło w postaci jawnej (w praktyce należy stosować hashowanie)
+    password: string; 
     role: 'admin' | 'user';
     balance: number;
   }
@@ -12,4 +12,5 @@ export interface User {
     price: number;
     ownerId: string;
   }
+
   
